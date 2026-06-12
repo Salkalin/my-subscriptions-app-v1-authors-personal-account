@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <title>Creator Dashboard — Кабинет автора</title>
+    <meta charset="UTF-8">
+    <!-- PROTECTED: meta type -->
+    <meta name="type" value="app" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="Creator Dashboard — Кабинет автора блога">
+    <meta property="og:description" content="Современный кабинет для авторов: контент, монетизация, аудитория, аналитика и выплаты в одном месте.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --orange: #FF6B1A;
+            --orange-dark: #E85A0C;
+            --orange-soft: #FFF1E8;
+            --bg: #F7F7F8;
+            --card: #FFFFFF;
+            --ink: #1A1A1F;
+            --muted: #71717A;
+            --line: #ECECEF;
+            --green: #16A34A;
+            --red: #DC2626;
+            --radius: 16px;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        .app { display: flex; min-height: 100vh; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--card);
+            border-right: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            z-index: 50;
+        }
+        .brand {
+            display: flex; align-items: center; gap: 12px;
+            padding: 22px 22px 18px;
+        }
+        .brand-logo {
+            width: 38px; height: 38px; border-radius: 11px;
+            background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+            display: grid; place-items: center;
+            color: #fff; font-size: 18px;
+        }
+        .brand-name { font-weight: 800; font-size: 17px; letter-spacing: -.3px; }
+        .brand-sub { font-size: 11px; color: var(--muted); }
+        .nav { padding: 6px 12px; flex: 1; overflow-y: auto; }
+        .nav-group-title {
+            font-size: 11px; text-transform: uppercase; letter-spacing: .6px;
+            color: var(--muted); padding: 14px 12px 6px; font-weight: 600;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 12px; border-radius: 10px;
+            color: var(--muted); font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: .18s;
+        }
+        .nav-item i { width: 18px; text-align: center; font-size: 15px; }
+        .nav-item:hover { background: var(--bg); color: var(--ink); }
+        .nav-item.active { background: var(--orange-soft); color: var(--orange-dark); font-weight: 600; }
+        .nav-badge {
+            margin-left: auto; background: var(--orange); color: #fff;
+            font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+        }
+        .sidebar-foot { padding: 14px; border-top: 1px solid var(--line); }
+        .theme-toggle {
+            display: flex; align-items: center; gap: 10px; width: 100%;
+            background: var(--bg); border: none; border-radius: 10px;
+            padding: 10px 12px; font-size: 13px; color: var(--muted);
+            cursor: pointer; font-family: inherit; font-weight: 500;
+        }
+
+        /* Main */
+        .main { flex: 1; margin-left: 260px; display: flex; flex-direction: column; }
+        .topbar {
+            height: 68px; background: var(--card); border-bottom: 1px solid var(--line);
+            display: flex; align-items: center; gap: 18px;
+            padding: 0 28px; position: sticky; top: 0; z-index: 40;
+        }
+        .page-title { font-size: 19px; font-weight: 700; letter-spacing: -.4px; }
+        .search-box {
+            display: flex; align-items: center; gap: 9px;
+            background: var(--bg); border-radius: 10px; padding: 9px 14px;
+            width: 280px; color: var(--muted);
+        }
+        .search-box input { border: none; background: none; outline: none; font-family: inherit; font-size: 13.5px; width: 100%; color: var(--ink); }
+        .top-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+        .top-stat { text-align: right; line-height: 1.2; }
+        .top-stat .num { font-weight: 700; font-size: 15px; }
+        .top-stat .lbl { font-size: 11px; color: var(--muted); }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+            background: var(--card); cursor: pointer; color: var(--muted);
+            display: grid; place-items: center; font-size: 15px; transition: .18s; position: relative;
+        }
+        .icon-btn:hover { background: var(--bg); color: var(--ink); }
+        .dot { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; background: var(--orange); border-radius: 50%; }
+        .avatar {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, #FFB47A, var(--orange));
+            display: grid; place-items: center; color: #fff; font-weight: 700; cursor: pointer;
+        }
+        .preview-btn {
+            display: flex; align-items: center; gap: 8px; cursor: pointer;
+            background: var(--ink); color: #fff; border: none; border-radius: 10px;
+            padding: 9px 14px; font-size: 13px; font-weight: 600; font-family: inherit;
+        }
+
+        .content { padding: 28px; }
+        .page { display: none; }
+        .page.active { display: block; animation: fade .3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+        /* Cards / grid */
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+        .grid-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; }
+        .card {
+            background: var(--card); border: 1px solid var(--line);
+            border-radius: var(--radius); padding: 20px;
+        }
+        .metric .head { display: flex; align-items: center; justify-content: space-between; }
+        .metric .ic {
+            width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+            background: var(--orange-soft); color: var(--orange-dark); font-size: 16px;
+        }
+        .metric .lbl { color: var(--muted); font-size: 13px; font-weight: 500; }
+        .metric .val { font-size: 28px; font-weight: 800; letter-spacing: -.8px; margin-top: 14px; }
+        .trend { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; margin-top: 6px; }
+        .trend.up { color: var(--green); }
+        .trend.down { color: var(--red); }
+        .trend .muted { color: var(--muted); font-weight: 500; }
+
+        .section-title { font-size: 16px; font-weight: 700; letter-spacing: -.3px; }
+        .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .mt { margin-top: 18px; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+            border: none; border-radius: 10px; padding: 10px 16px;
+            font-family: inherit; font-size: 13.5px; font-weight: 600; transition: .18s;
+        }
+        .btn-primary { background: var(--orange); color: #fff; }
+        .btn-primary:hover { background: var(--orange-dark); }
+        .btn-ghost { background: var(--bg); color: var(--ink); }
+        .btn-ghost:hover { background: var(--line); }
+        .btn-outline { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+        .btn-outline:hover { background: var(--bg); }
+        .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+
+        /* Chart */
+        .chart-tabs { display: flex; gap: 6px; }
+        .chart-tab {
+            padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+            color: var(--muted); cursor: pointer; border: 1px solid var(--line); background: var(--card);
+        }
+        .chart-tab.active { background: var(--orange-soft); color: var(--orange-dark); border-color: transparent; }
+        .bars { display: flex; align-items: flex-end; gap: 5px; height: 180px; margin-top: 18px; }
+        .bar { flex: 1; background: linear-gradient(var(--orange), #FFB47A); border-radius: 5px 5px 0 0; transition: .3s; position: relative; min-height: 4px; cursor: pointer; }
+        .bar:hover { filter: brightness(1.08); }
+        .bar:hover .bar-tip { opacity: 1; transform: translateY(-4px); }
+        .bar-tip {
+            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+            background: var(--ink); color: #fff; font-size: 11px; padding: 5px 9px; border-radius: 7px;
+            white-space: nowrap; opacity: 0; transition: .18s; pointer-events: none; margin-bottom: 6px;
+            transform: translate(-50%, 0); z-index: 5;
+        }
+
+        .forecast {
+            background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+            color: #fff; border: none;
+        }
+        .forecast .lbl { color: rgba(255,255,255,.85); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+        .forecast .val { font-size: 30px; font-weight: 800; margin: 10px 0 4px; }
+        .forecast .sub { color: rgba(255,255,255,.8); font-size: 12.5px; }
+        .forecast .btn { background: rgba(255,255,255,.18); color: #fff; margin-top: 16px; }
+        .forecast .btn:hover { background: rgba(255,255,255,.28); }
+
+        .list-row {
+            display: flex; align-items: center; gap: 14px; padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .list-row:last-child { border-bottom: none; }
+        .rank { width: 26px; height: 26px; border-radius: 8px; background: var(--orange-soft); color: var(--orange-dark); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+        .ctype { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 14px; }
+        .ctype.article { background: #EEF2FF; color: #4F46E5; }
+        .ctype.video { background: #FEF2F2; color: #DC2626; }
+        .ctype.audio { background: #F0FDF4; color: #16A34A; }
+        .ctype.gallery { background: #FFF7ED; color: #EA580C; }
+        .ctype.podcast { background: #FAF5FF; color: #9333EA; }
+        .row-title { font-weight: 600; font-size: 14px; }
+        .row-meta { font-size: 12px; color: var(--muted); }
+        .row-money { margin-left: auto; font-weight: 700; color: var(--green); }
+
+        .insight {
+            display: flex; gap: 14px; align-items: flex-start;
+            background: var(--orange-soft); border: 1px solid #FFE0CC;
+        }
+        .insight .ic { width: 42px; height: 42px; flex: none; border-radius: 12px; background: var(--orange); color: #fff; display: grid; place-items: center; font-size: 18px; }
+
+        .quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        .quick-btn {
+            display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+            background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+            padding: 18px; transition: .18s; text-align: left;
+        }
+        .quick-btn:hover { border-color: var(--orange); transform: translateY(-2px); }
+        .quick-btn i { font-size: 18px; color: var(--orange); }
+        .quick-btn span { font-weight: 600; font-size: 14px; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 6px; background: var(--card); border: 1px solid var(--line); padding: 6px; border-radius: 12px; }
+        .tab { padding: 8px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; transition: .18s; }
+        .tab:hover { color: var(--ink); }
+        .tab.active { background: var(--orange); color: #fff; }
+
+        .toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .chip {
+            padding: 7px 13px; border-radius: 20px; border: 1px solid var(--line);
+            background: var(--card); font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer;
+        }
+        .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 12px 14px; font-weight: 600; border-bottom: 1px solid var(--line); }
+        td { padding: 14px; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+        tr:last-child td { border-bottom: none; }
+        tbody tr { transition: .15s; cursor: pointer; }
+        tbody tr:hover { background: var(--bg); }
+        .tag { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+        .tag.pub { background: #F0FDF4; color: var(--green); }
+        .tag.draft { background: #F4F4F5; color: var(--muted); }
+        .tag.sched { background: var(--orange-soft); color: var(--orange-dark); }
+        .pill { padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600; }
+        .pill.base { background: #F4F4F5; color: var(--ink); }
+        .pill.prem { background: var(--orange-soft); color: var(--orange-dark); }
+        .pill.vip { background: #FAF5FF; color: #9333EA; }
+
+        .mini-avatar { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; }
+
+        .risk-bar { width: 70px; height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px; }
+        .risk-fill { height: 100%; border-radius: 4px; }
+
+        .funnel-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+        .funnel-label { width: 200px; font-size: 13.5px; font-weight: 500; }
+        .funnel-track { flex: 1; height: 38px; background: var(--bg); border-radius: 9px; overflow: hidden; }
+        .funnel-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--orange-dark)); display: flex; align-items: center; padding-left: 14px; color: #fff; font-weight: 700; font-size: 13px; border-radius: 9px; transition: width .6s; }
+        .funnel-pct { width: 60px; text-align: right; font-weight: 700; color: var(--green); font-size: 13px; }
+
+        .progress { height: 8px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+        .progress > div { height: 100%; background: var(--orange); border-radius: 5px; }
+
+        .switch { width: 42px; height: 24px; border-radius: 20px; background: var(--line); position: relative; cursor: pointer; transition: .2s; flex: none; }
+        .switch.on { background: var(--orange); }
+        .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .2s; }
+        .switch.on::after { left: 21px; }
+
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+        .field input, .field select, .field textarea {
+            width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px;
+            font-family: inherit; font-size: 14px; outline: none; background: var(--card); color: var(--ink);
+        }
+        .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--orange); }
+        .field .ai-input { position: relative; }
+        .ai-btn {
+            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+            background: var(--orange-soft); color: var(--orange-dark); border: none;
+            width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 13px;
+        }
+        .radio-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .radio-opt {
+            flex: 1; min-width: 150px; border: 1px solid var(--line); border-radius: 11px; padding: 14px;
+            cursor: pointer; transition: .18s; display: flex; gap: 10px; align-items: flex-start;
+        }
+        .radio-opt.sel { border-color: var(--orange); background: var(--orange-soft); }
+        .radio-opt i { color: var(--orange); margin-top: 2px; }
+        .radio-opt b { font-size: 13.5px; }
+        .radio-opt p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+        /* Modal */
+        .modal-bg {
+            position: fixed; inset: 0; background: rgba(20,20,25,.5); backdrop-filter: blur(3px);
+            display: none; align-items: center; justify-content: center; z-index: 100; padding: 30px;
+        }
+        .modal-bg.show { display: flex; }
+        .modal {
+            background: var(--card); border-radius: 18px; width: 100%; max-width: 640px;
+            max-height: 90vh; overflow-y: auto; animation: pop .25s ease;
+        }
+        .modal.wide { max-width: 860px; }
+        @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 24px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); }
+        .modal-head h3 { font-size: 18px; font-weight: 700; }
+        .modal-body { padding: 24px; }
+        .modal-foot { padding: 18px 24px; border-top: 1px solid var(--line); display: flex; gap: 10px; justify-content: flex-end; position: sticky; bottom: 0; background: var(--card); }
+        .close-x { width: 34px; height: 34px; border-radius: 9px; border: none; background: var(--bg); cursor: pointer; color: var(--muted); font-size: 14px; }
+        .close-x:hover { background: var(--line); }
+
+        /* Toast */
+        .toast-wrap { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .toast {
+            background: var(--ink); color: #fff; padding: 13px 20px; border-radius: 12px;
+            font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.2); animation: slideUp .3s ease;
+        }
+        .toast i { color: var(--orange); }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+        /* AI Assistant FAB */
+        .fab {
+            position: fixed; bottom: 26px; right: 26px; width: 58px; height: 58px;
+            border-radius: 18px; background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+            color: #fff; border: none; cursor: pointer; font-size: 22px; z-index: 90;
+            box-shadow: 0 10px 30px rgba(255,107,26,.4); transition: .2s;
+        }
+        .fab:hover { transform: scale(1.06) rotate(-6deg); }
+        .ai-panel {
+            position: fixed; bottom: 96px; right: 26px; width: 380px; max-height: 540px;
+            background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+            z-index: 90; display: none; flex-direction: column; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,.18);
+        }
+        .ai-panel.show { display: flex; animation: pop .25s ease; }
+        .ai-head { padding: 16px 18px; background: linear-gradient(135deg, var(--orange), var(--orange-dark)); color: #fff; display: flex; align-items: center; gap: 10px; }
+        .ai-head b { font-size: 15px; }
+        .ai-head small { color: rgba(255,255,255,.8); font-size: 11.5px; }
+        .ai-msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+        .ai-msg { max-width: 85%; padding: 11px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; }
+        .ai-msg.bot { background: var(--bg); align-self: flex-start; border-bottom-left-radius: 4px; }
+        .ai-msg.user { background: var(--orange); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .ai-suggest { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 16px 12px; }
+        .ai-sg { font-size: 12px; padding: 6px 11px; border-radius: 20px; background: var(--orange-soft); color: var(--orange-dark); cursor: pointer; border: none; font-weight: 500; }
+        .ai-input-bar { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
+        .ai-input-bar input { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; font-family: inherit; font-size: 13.5px; }
+        .ai-send { width: 40px; border: none; background: var(--orange); color: #fff; border-radius: 10px; cursor: pointer; }
+
+        .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .balance-big { font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+        .badge-guard { display: inline-flex; align-items: center; gap: 6px; background: #F0FDF4; color: var(--green); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .muted { color: var(--muted); }
+        .small { font-size: 12.5px; }
+        .empty-hint { text-align: center; color: var(--muted); padding: 40px; font-size: 14px; }
+
+        @media (max-width: 1100px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .quick { grid-template-columns: repeat(2, 1fr); }
+            .grid-2 { grid-template-columns: 1fr; }
+            .search-box { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo"><i class="fa-solid fa-feather"></i></div>
+                <div>
+                    <div class="brand-name">Creator</div>
+                    <div class="brand-sub">Кабинет автора</div>
+                </div>
+            </div>
+            <nav class="nav" id="nav">
+                <div class="nav-group-title">Обзор</div>
+                <div class="nav-item active" data-page="dashboard"><i class="fa-solid fa-chart-line"></i> Главная</div>
+                <div class="nav-item" data-page="content"><i class="fa-solid fa-layer-group"></i> Контент</div>
+                <div class="nav-item" data-page="monetization"><i class="fa-solid fa-crown"></i> Монетизация</div>
+                <div class="nav-group-title">Рост</div>
+                <div class="nav-item" data-page="audience"><i class="fa-solid fa-users"></i> Аудитория</div>
+                <div class="nav-item" data-page="comms"><i class="fa-solid fa-comments"></i> Коммуникации <span class="nav-badge">4</span></div>
+                <div class="nav-item" data-page="analytics"><i class="fa-solid fa-chart-pie"></i> Аналитика</div>
+                <div class="nav-group-title">Бизнес</div>
+                <div class="nav-item" data-page="finance"><i class="fa-solid fa-wallet"></i> Финансы</div>
+                <div class="nav-item" data-page="settings"><i class="fa-solid fa-gear"></i> Настройки</div>
+                <div class="nav-item" data-page="help"><i class="fa-solid fa-circle-question"></i> Справка</div>
+            </nav>
+            <div class="sidebar-foot">
+                <button class="theme-toggle" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="themeIcon"></i> <span id="themeText">Тёмная тема</span></button>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="main">
+            <header class="topbar">
+                <div class="page-title" id="pageTitle">Главная</div>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input placeholder="Поиск по кабинету...">
+                </div>
+                <div class="top-right">
+                    <button class="preview-btn" onclick="toast('Открыт публичный профиль автора')"><i class="fa-solid fa-eye"></i> Публичный профиль</button>
+                    <div class="top-stat"><div class="num">67</div><div class="lbl">подписок</div></div>
+                    <div class="top-stat"><div class="num">132</div><div class="lbl">клиентов</div></div>
+                    <button class="icon-btn" onclick="toast('Уведомления: 3 новых подписчика')"><i class="fa-solid fa-bell"></i><span class="dot"></span></button>
+                    <div class="avatar" onclick="goto('settings')">ИС</div>
+                </div>
+            </header>
+
+            <div class="content">
+
+                <!-- DASHBOARD -->
+                <section class="page active" id="page-dashboard">
+                    <div class="grid-4">
+                        <div class="card metric">
+                            <div class="head"><span class="lbl">Выручка / месяц</span><div class="ic"><i class="fa-solid fa-ruble-sign"></i></div></div>
+                            <div class="val">45 280 ₽</div>
+                            <div class="trend up"><i class="fa-solid fa-arrow-up"></i> +12% <span class="muted">за месяц</span></div>
+                        </div>
+                        <div class="card metric">
+                            <div class="head"><span class="lbl">Активные подписки</span><div class="ic"><i class="fa-solid fa-users"></i></div></div>
+                            <div class="val">67</div>
+                            <div class="trend up"><i class="fa-solid fa-arrow-up"></i> +5 <span class="muted">новых</span></div>
+                        </div>
+                        <div class="card metric">
+                            <div class="head"><span class="lbl">Средний чек</span><div class="ic"><i class="fa-solid fa-receipt"></i></div></div>
+                            <div class="val">499 ₽</div>
+                            <div class="trend down"><i class="fa-solid fa-arrow-down"></i> -2% <span class="muted">за месяц</span></div>
+                        </div>
+                        <div class="card metric">
+                            <div class="head"><span class="lbl">К выплате</span><div class="ic"><i class="fa-solid fa-money-bill-wave"></i></div></div>
+                            <div class="val">42 891 ₽</div>
+                            <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="openWithdraw()"><i class="fa-solid fa-arrow-down-to-line"></i> Вывести</button>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mt">
+                        <div class="card">
+                            <div class="section-head">
+                                <div class="section-title">Выручка за 30 дней</div>
+                                <div class="chart-tabs" id="chartTabs">
+                                    <div class="chart-tab active">Дни</div>
+                                    <div class="chart-tab">Недели</div>
+                                    <div class="chart-tab">Месяцы</div>
+                                    <div class="chart-tab">Кварталы</div>
+                                </div>
+                            </div>
+                            <div class="bars" id="bars"></div>
+                            <div style="margin-top:16px"><button class="btn btn-ghost btn-sm" onclick="toast('График экспортирован в PNG')"><i class="fa-solid fa-download"></i> Экспорт</button></div>
+                        </div>
+                        <div class="card forecast">
+                            <div class="lbl"><i class="fa-solid fa-wand-magic-sparkles"></i> Прогноз дохода · июль</div>
+                            <div class="val">52 300 ₽</div>
+                            <div class="sub">±5% · на основе оттока, числа подписчиков и сезонности</div>
+                            <button class="btn" onclick="toast('Прогноз: Базовый 18 200₽ · Премиум 24 900₽ · VIP 9 200₽')"><i class="fa-solid fa-list"></i> Детали по уровням</button>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mt">
+                        <div class="card">
+                            <div class="section-head"><div class="section-title">Топ-5 материалов по доходам</div></div>
+                            <div id="topContent"></div>
+                        </div>
+                        <div class="card insight">
+                            <div class="ic"><i class="fa-solid fa-lightbulb"></i></div>
+                            <div>
+                                <b style="font-size:14px">AI-инсайт дня</b>
+                                <p class="small" style="margin:6px 0 12px">Ваш подкаст про дизайн собрал на <b>30% больше</b> прослушиваний, чем в прошлом месяце. Попробуйте выпустить второй выпуск в ближайшие 3 дня.</p>
+                                <button class="btn btn-primary btn-sm" onclick="goto('analytics')"><i class="fa-solid fa-arrow-right"></i> Подробнее</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt">
+                        <div class="section-head"><div class="section-title">Быстрые действия</div></div>
+                        <div class="quick">
+                            <button class="quick-btn" onclick="openCreateType()"><i class="fa-solid fa-plus"></i><span>Создать пост</span></button>
+                            <button class="quick-btn" onclick="toast('Скопирована реферальная ссылка')"><i class="fa-solid fa-user-plus"></i><span>Пригласить подписчика</span></button>
+                            <button class="quick-btn" onclick="openWithdraw()"><i class="fa-solid fa-money-bill-transfer"></i><span>Вывести деньги</span></button>
+                            <button class="quick-btn" onclick="goto('audience')"><i class="fa-solid fa-users-viewfinder"></i><span>Новые подписчики</span></button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CONTENT -->
+                <section class="page" id="page-content">
+                    <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
+                        <div class="tabs" id="contentTabs">
+                            <div class="tab active">Статьи</div>
+                            <div class="tab">Видео</div>
+                            <div class="tab">Аудио</div>
+                            <div class="tab">Галерея</div>
+                            <div class="tab">Подкасты</div>
+                            <div class="tab">Коллекции</div>
+                        </div>
+                        <button class="btn btn-primary" style="margin-left:auto" onclick="openCreateType()"><i class="fa-solid fa-plus"></i> Создать контент</button>
+                    </div>
+                    <div class="card" style="padding:16px">
+                        <div class="toolbar" style="margin-bottom:16px">
+                            <div class="chip active">Все типы</div>
+                            <div class="chip">Опубликован</div>
+                            <div class="chip">Черновик</div>
+                            <div class="chip">Запланирован</div>
+                            <div class="search-box" style="display:flex;width:auto;margin-left:auto"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Поиск по заголовку"></div>
+                        </div>
+                        <table>
+                            <thead><tr><th>Материал</th><th>Тип</th><th>Просмотры</th><th>Реакции</th><th>Доход</th><th>Статус</th><th></th></tr></thead>
+                            <tbody id="contentRows"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- MONETIZATION -->
+                <section class="page" id="page-monetization">
+                    <div class="card">
+                        <div class="section-head">
+                            <div class="section-title">Уровни подписки</div>
+                            <button class="btn btn-primary btn-sm" onclick="openTier()"><i class="fa-solid fa-plus"></i> Новый уровень</button>
+                        </div>
+                        <table>
+                            <thead><tr><th>Уровень</th><th>Цена/мес</th><th>Цена/год</th><th>Подписчиков</th><th>Выручка</th><th></th></tr></thead>
+                            <tbody id="tierRows"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid-2 mt">
+                        <div class="card">
+                            <div class="section-head"><div class="section-title">Промокоды</div><button class="btn btn-ghost btn-sm" onclick="openPromo()"><i class="fa-solid fa-plus"></i> Создать</button></div>
+                            <table>
+                                <thead><tr><th>Код</th><th>Скидка</th><th>Активаций</th><th>Доход</th></tr></thead>
+                                <tbody>
+                                    <tr><td><b>SUMMER30</b></td><td>-30%</td><td>48</td><td class="row-money">16 700 ₽</td></tr>
+                                    <tr><td><b>WELCOME</b></td><td>-100 ₽</td><td>112</td><td class="row-money">38 200 ₽</td></tr>
+                                    <tr><td><b>VIP2026</b></td><td>-15%</td><td>9</td><td class="row-money">11 300 ₽</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card forecast">
+                            <div class="lbl"><i class="fa-solid fa-wand-magic-sparkles"></i> Динамическое ценообразование</div>
+                            <p class="small" style="margin:12px 0 8px;color:rgba(255,255,255,.9)">AI рекомендует поднять цену уровня «Премиум» с 499₽ до 549₽ — ожидаемый рост выручки <b>+8%</b> при оттоке менее 2%.</p>
+                            <div style="display:flex;gap:8px;margin-top:12px">
+                                <button class="btn" onclick="toast('A/B-тест цены запущен на 7 дней')">Запустить A/B-тест</button>
+                                <button class="btn" style="background:rgba(255,255,255,.1)" onclick="toast('Рекомендация отклонена')">Отклонить</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AUDIENCE -->
+                <section class="page" id="page-audience">
+                    <div class="grid-4">
+                        <div class="card metric"><span class="lbl">Всего подписчиков</span><div class="val">67</div><div class="trend up small"><i class="fa-solid fa-arrow-up"></i> +5</div></div>
+                        <div class="card metric"><span class="lbl">Активных (30д)</span><div class="val">54</div><div class="trend up small"><i class="fa-solid fa-arrow-up"></i> 80%</div></div>
+                        <div class="card metric"><span class="lbl">Спящих</span><div class="val" style="color:var(--red)">13</div><div class="trend down small">требуют возврата</div></div>
+                        <div class="card metric"><span class="lbl">Высокий риск оттока</span><div class="val" style="color:var(--orange)">6</div><div class="trend down small">красная зона</div></div>
+                    </div>
+                    <div class="card mt" style="padding:16px">
+                        <div class="toolbar" style="margin-bottom:16px">
+                            <div class="chip active">Все</div>
+                            <div class="chip">Базовый</div>
+                            <div class="chip">Премиум</div>
+                            <div class="chip">VIP</div>
+                            <div class="chip">Спящие</div>
+                            <div class="search-box" style="display:flex;width:auto;margin-left:auto"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Поиск по имени или email"></div>
+                        </div>
+                        <table>
+                            <thead><tr><th>Подписчик</th><th>Уровень</th><th>С нами</th><th>Заплатил</th><th>Активность</th><th>Риск оттока</th><th></th></tr></thead>
+                            <tbody id="audienceRows"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- COMMS -->
+                <section class="page" id="page-comms">
+                    <div class="tabs" id="commTabs" style="margin-bottom:18px;width:fit-content">
+                        <div class="tab active">Рассылки</div>
+                        <div class="tab">Чаты</div>
+                        <div class="tab">Комментарии</div>
+                        <div class="tab">Боты</div>
+                    </div>
+
+                    <div id="comm-Рассылки" class="comm-pane">
+                        <div class="card">
+                            <div class="section-head"><div class="section-title">Email & Push рассылки</div><button class="btn btn-primary btn-sm" onclick="toast('Открыт редактор рассылки')"><i class="fa-solid fa-paper-plane"></i> Новая рассылка</button></div>
+                            <table>
+                                <thead><tr><th>Тема</th><th>Аудитория</th><th>Доставлено</th><th>Открыто</th><th>Кликов</th><th>Статус</th></tr></thead>
+                                <tbody>
+                                    <tr><td><b>Новый гайд по Figma уже здесь</b></td><td>Все подписчики</td><td>67</td><td>49 (73%)</td><td>21</td><td><span class="tag pub">Отправлено</span></td></tr>
+                                    <tr><td><b>Скидка для возвращения 🧡</b></td><td>Спящие</td><td>13</td><td>5 (38%)</td><td>3</td><td><span class="tag pub">Отправлено</span></td></tr>
+                                    <tr><td><b>Анонс подкаста #12</b></td><td>Премиум</td><td>—</td><td>—</td><td>—</td><td><span class="tag sched">Запланировано</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="comm-Чаты" class="comm-pane" style="display:none">
+                        <div class="card insight"><div class="ic"><i class="fa-solid fa-robot"></i></div><div><b style="font-size:14px">AI-агент автоответов включён</b><p class="small" style="margin-top:4px">Отвечает на частые вопросы подписчиков в вашем стиле. За неделю обработано 38 сообщений.</p></div></div>
+                        <div class="card mt"><div class="section-title" style="margin-bottom:14px">Активные чаты</div><div id="chatRows"></div></div>
+                    </div>
+                    <div id="comm-Комментарии" class="comm-pane" style="display:none">
+                        <div class="card"><div class="section-title" style="margin-bottom:14px">Комментарии на модерации</div><div id="commentRows"></div></div>
+                    </div>
+                    <div id="comm-Боты" class="comm-pane" style="display:none">
+                        <div class="cols-2">
+                            <div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="ctype" style="background:#E0F2FE;color:#0284C7;width:42px;height:42px;font-size:18px"><i class="fa-brands fa-telegram"></i></div><div><b>Telegram-бот</b><p class="small muted">Уведомления о постах · команды</p></div><div class="switch on" style="margin-left:auto" onclick="this.classList.toggle('on');toast('Настройки бота обновлены')"></div></div></div>
+                            <div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="ctype" style="background:#EEF2FF;color:#5865F2;width:42px;height:42px;font-size:18px"><i class="fa-brands fa-discord"></i></div><div><b>Discord-бот</b><p class="small muted">Закрытый сервер для VIP</p></div><div class="switch" style="margin-left:auto" onclick="this.classList.toggle('on');toast('Настройки бота обновлены')"></div></div></div>
+                        </div>
+                        <div class="card mt"><div class="section-title">Визуальный конфигуратор</div><p class="small muted" style="margin-top:8px">Соберите сценарий бота без кода: ��риггер → действие → ответ.</p><button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="toast('Открыт конструктор сценариев')"><i class="fa-solid fa-diagram-project"></i> Открыть конструктор</button></div>
+                    </div>
+                </section>
+
+                <!-- ANALYTICS -->
+                <section class="page" id="page-analytics">
+                    <div class="grid-4">
+                        <div class="card metric"><span class="lbl">ARPU</span><div class="val">421 ₽</div><div class="trend up small"><i class="fa-solid fa-arrow-up"></i> +6%</div></div>
+                        <div class="card metric"><span class="lbl">LTV (прогноз)</span><div class="val">3 870 ₽</div><div class="trend up small"><i class="fa-solid fa-arrow-up"></i> +9%</div></div>
+                        <div class="card metric"><span class="lbl">Отток (churn)</span><div class="val" style="color:var(--red)">4.2%</div><div class="trend down small"><i class="fa-solid fa-arrow-down"></i> -0.8%</div></div>
+                        <div class="card metric"><span class="lbl">Конверсия в подписку</span><div class="val">8.4%</div><div class="trend up small"><i class="fa-solid fa-arrow-up"></i> +1.1%</div></div>
+                    </div>
+
+                    <div class="card mt">
+                        <div class="section-head"><div class="section-title">Воронка конверсии</div><button class="btn btn-ghost btn-sm" onclick="toast('Создан A/B-тест воронки')"><i class="fa-solid fa-flask"></i> A/B-тест</button></div>
+                        <div class="funnel-row"><div class="funnel-label">Посетители профиля</div><div class="funnel-track"><div class="funnel-fill" style="width:100%">12 400</div></div><div class="funnel-pct">100%</div></div>
+                        <div class="funnel-row"><div class="funnel-label">Кликнули на подписку</div><div class="funnel-track"><div class="funnel-fill" style="width:42%">5 208</div></div><div class="funnel-pct">42%</div></div>
+                        <div class="funnel-row"><div class="funnel-label">Начали оформление</div><div class="funnel-track"><div class="funnel-fill" style="width:21%">2 604</div></div><div class="funnel-pct">21%</div></div>
+                        <div class="funnel-row"><div class="funnel-label">Успешно оплатили</div><div class="funnel-track"><div class="funnel-fill" style="width:8.4%">1 042</div></div><div class="funnel-pct">8.4%</div></div>
+                    </div>
+
+                    <div class="grid-2 mt">
+                        <div class="card">
+                            <div class="section-title" style="margin-bottom:14px">Прогноз дохода · 6 месяцев</div>
+                            <div class="bars" id="forecastBars" style="height:150px"></div>
+                            <div class="small muted" style="margin-top:12px"><span style="color:var(--green)">●</span> Оптимистичный &nbsp; <span style="color:var(--orange)">●</span> Реалистичный &nbsp; <span style="color:var(--muted)">●</span> Пессимистичный</div>
+                        </div>
+                        <div class="card">
+                            <div class="section-title" style="margin-bottom:14px">Когортный анализ (retention)</div>
+                            <table>
+                                <thead><tr><th>Когорта</th><th>Старт</th><th>1 мес</th><th>3 мес</th><th>6 мес</th></tr></thead>
+                                <tbody>
+                                    <tr><td>Янв 2026</td><td>100%</td><td>82%</td><td>61%</td><td>48%</td></tr>
+                                    <tr><td>Фев 2026</td><td>100%</td><td>85%</td><td>64%</td><td>—</td></tr>
+                                    <tr><td>Мар 2026</td><td>100%</td><td>88%</td><td>—</td><td>—</td></tr>
+                                    <tr><td>Апр 2026</td><td>100%</td><td>91%</td><td>—</td><td>—</td></tr>
+                                </tbody>
+                            </table>
+                            <button class="btn btn-ghost btn-sm mt" onclick="toast('Отчёт экспортирован в CSV')"><i class="fa-solid fa-download"></i> Экспорт CSV</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- FINANCE -->
+                <section class="page" id="page-finance">
+                    <div class="grid-4">
+                        <div class="card">
+                            <div class="lbl muted small">Доступно к выводу</div>
+                            <div class="balance-big" style="color:var(--green)">42 891 ₽</div>
+                            <button class="btn btn-primary btn-sm mt" onclick="openWithdraw()"><i class="fa-solid fa-arrow-down-to-line"></i> Вывести</button>
+                        </div>
+                        <div class="card">
+                            <div class="lbl muted small">Забронировано (резервный фонд)</div>
+                            <div class="balance-big">8 400 ₽</div>
+                            <span class="badge-guard" style="margin-top:10px"><i class="fa-solid fa-shield-halved"></i> Гарантировано</span>
+                        </div>
+                        <div class="card">
+                            <div class="lbl muted small">В обработке</div>
+                            <div class="balance-big">3 100 ₽</div>
+                            <div class="small muted mt">возвраты · 2-3 дня</div>
+                        </div>
+                        <div class="card">
+                            <div class="lbl muted small">Заработано за всё время</div>
+                            <div class="balance-big">487 250 ₽</div>
+                            <div class="small muted mt">с марта 2025</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mt">
+                        <div class="card">
+                            <div class="section-head"><div class="section-title">История транзакций</div><button class="btn btn-ghost btn-sm" onclick="toast('История экспортирована в CSV')"><i class="fa-solid fa-download"></i> CSV</button></div>
+                            <table>
+                                <thead><tr><th>Дата</th><th>Тип</th><th>Сумма</th><th>Статус</th></tr></thead>
+                                <tbody>
+                                    <tr><td>12.06</td><td>Оплата подписки</td><td class="row-money">+499 ₽</td><td><span class="tag pub">Зачислено</span></td></tr>
+                                    <tr><td>11.06</td><td>Разовая покупка</td><td class="row-money">+299 ₽</td><td><span class="tag pub">Зачислено</span></td></tr>
+                                    <tr><td>10.06</td><td>Вывод на карту</td><td style="color:var(--red);font-weight:700">-15 000 ₽</td><td><span class="tag sched">Отправлено</span></td></tr>
+                                    <tr><td>09.06</td><td>Возврат</td><td style="color:var(--red);font-weight:700">-499 ₽</td><td><span class="tag draft">Обработка</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card">
+                            <div class="section-title" style="margin-bottom:14px">Прозрачность комиссий</div>
+                            <div class="list-row"><span class="small">Комиссия за подписки</span><span class="row-money" style="color:var(--ink)">4 280 ₽</span></div>
+                            <div class="list-row"><span class="small">Комиссия за разовые покупки</span><span class="row-money" style="color:var(--ink)">1 120 ₽</span></div>
+                            <div class="list-row"><span class="small">Комиссия за вывод</span><span class="row-money" style="color:var(--ink)">150 ₽</span></div>
+                            <div class="list-row"><span class="small"><b>Доля платформы</b></span><span class="row-money" style="color:var(--orange)">10.5%</span></div>
+                            <button class="btn btn-outline btn-sm mt" onclick="toast('Справка о доходах скачана (PDF)')"><i class="fa-solid fa-file-invoice"></i> Скачать справку о доходах</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SETTINGS -->
+                <section class="page" id="page-settings">
+                    <div class="cols-2">
+                        <div class="card">
+                            <div class="section-title" style="margin-bottom:16px">Профиль автора</div>
+                            <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">
+                                <div class="avatar" style="width:60px;height:60px;font-size:20px;border-radius:16px">ИС</div>
+                                <div><b>Иван Соколов</b><div class="small muted">Дизайн и анимация</div></div>
+                                <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="toast('Аватар обновлён')">Сменить</button>
+                            </div>
+                            <div class="field"><label>Имя / бренд</label><input value="Иван Соколов"></div>
+                            <div class="field"><label>Краткое описание</label><textarea rows="2">Учу дизайну и анимации в Figma. Подкасты и гайды каждую неделю.</textarea></div>
+                            <div class="field"><label>Социальные ссылки</label><input placeholder="Telegram, YouTube, VK..."></div>
+                            <button class="btn btn-primary" onclick="toast('Профиль сохранён')"><i class="fa-solid fa-check"></i> Сохранить</button>
+                        </div>
+                        <div class="card">
+                            <div class="section-title" style="margin-bottom:16px">Команда</div>
+                            <div class="list-row"><div class="mini-avatar" style="background:var(--orange)">АП</div><div><b style="font-size:13.5px">Анна П.</b><div class="small muted">Редактор</div></div><span class="pill prem" style="margin-left:auto">Активен</span></div>
+                            <div class="list-row"><div class="mini-avatar" style="background:#9333EA">МК</div><div><b style="font-size:13.5px">Максим К.</b><div class="small muted">Аналитик</div></div><span class="pill prem" style="margin-left:auto">Активен</span></div>
+                            <button class="btn btn-ghost btn-sm mt" onclick="toast('Приглашение отправлено на email')"><i class="fa-solid fa-user-plus"></i> Пригласить</button>
+
+                            <div class="section-title" style="margin:22px 0 14px">Уведомления и безопасность</div>
+                            <div class="list-row"><span class="small">Новый подписчик</span><div class="switch on" style="margin-left:auto" onclick="this.classList.toggle('on')"></div></div>
+                            <div class="list-row"><span class="small">Новый комментарий</span><div class="switch on" style="margin-left:auto" onclick="this.classList.toggle('on')"></div></div>
+                            <div class="list-row"><span class="small">Двухфакторная аутентификация</span><div class="switch" style="margin-left:auto" onclick="this.classList.toggle('on');toast('2FA подключена')"></div></div>
+                            <button class="btn btn-outline btn-sm mt" style="color:var(--red)" onclick="toast('Запрос на удаление аккаунта отправлен')"><i class="fa-solid fa-trash"></i> Удалить аккаунт</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HELP -->
+                <section class="page" id="page-help">
+                    <div class="cols-2">
+                        <div class="card">
+                            <div class="section-title" style="margin-bottom:16px">База знаний</div>
+                            <div class="list-row"><div class="ctype article"><i class="fa-solid fa-book"></i></div><div><b style="font-size:13.5px">Как начать зарабатывать</b><div class="small muted">Гайд для новичков · 5 мин</div></div></div>
+                            <div class="list-row"><div class="ctype video"><i class="fa-solid fa-play"></i></div><div><b style="font-size:13.5px">Настройка уровней подписки</b><div class="small muted">Видео-туториал · 8 мин</div></div></div>
+                            <div class="list-row"><div class="ctype audio"><i class="fa-solid fa-circle-question"></i></div><div><b style="font-size:13.5px">FAQ по выплатам</b><div class="small muted">Частые вопросы</div></div></div>
+                        </div>
+                        <div class="card">
+                            <div class="section-title" style="margin-bottom:16px">Обратная связь</div>
+                            <div class="field"><label>Тема</label><select><option>Идея для развития</option><option>Баг-репорт</option><option>Вопрос по выплатам</option></select></div>
+                            <div class="field"><label>Сообщение</label><textarea rows="4" placeholder="Опишите вашу идею или проблему..."></textarea></div>
+                            <button class="btn btn-primary" onclick="toast('Спасибо! Сообщение отправлено в поддержку')"><i class="fa-solid fa-paper-plane"></i> Отправить</button>
+                            <p class="small muted mt"><i class="fa-solid fa-bolt" style="color:var(--orange)"></i> Приоритетная поддержка для платных авторов</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant -->
+    <button class="fab" onclick="toggleAI()"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+    <div class="ai-panel" id="aiPanel">
+        <div class="ai-head">
+            <div style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center"><i class="fa-solid fa-robot"></i></div>
+            <div><b>Цифровой Менеджер</b><br><small>AI-помощник автора</small></div>
+        </div>
+        <div class="ai-msgs" id="aiMsgs">
+            <div class="ai-msg bot">Привет, Иван! Я помогу с идеями, расписанием и аналитикой. Чем займёмся?</div>
+        </div>
+        <div class="ai-suggest">
+            <button class="ai-sg" onclick="aiQuick(this)">5 тем для постов</button>
+            <button class="ai-sg" onclick="aiQuick(this)">Когда выложить видео?</button>
+            <button class="ai-sg" onclick="aiQuick(this)">План на месяц</button>
+        </div>
+        <div class="ai-input-bar">
+            <input id="aiInput" placeholder="Спросите что-нибудь..." onkeydown="if(event.key==='Enter')aiSend()">
+            <button class="ai-send" onclick="aiSend()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-bg" id="modalBg">
+        <div class="modal" id="modalBox"></div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap"></div>
+
+    <script>
+        const titles = { dashboard:'Главная', content:'Контент', monetization:'Монетизация', audience:'Аудитория', comms:'Коммуникации', analytics:'Аналитика', finance:'Финансы и выплаты', settings:'Настройки', help:'Справка и обучение' };
+        function goto(page){
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+            document.getElementById('page-'+page).classList.add('active');
+            document.querySelectorAll('#nav .nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
+            document.getElementById('pageTitle').textContent = titles[page];
+            window.scrollTo(0,0);
+        }
+        document.querySelectorAll('#nav .nav-item').forEach(n=>n.addEventListener('click',()=>goto(n.dataset.page)));
+
+        // generic tab groups
+        function bindTabs(id, cb){
+            const tabs=document.querySelectorAll('#'+id+' .tab, #'+id+' .chart-tab');
+            tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.remove('active'));t.classList.add('active');if(cb)cb(t.textContent);}));
+        }
+        bindTabs('contentTabs');
+        bindTabs('chartTabs', renderBars);
+        bindTabs('commTabs', name=>{
+            document.querySelectorAll('.comm-pane').forEach(p=>p.style.display='none');
+            document.getElementById('comm-'+name).style.display='block';
+        });
+        document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',function(){
+            const sibs=this.parentElement.querySelectorAll('.chip');
+            sibs.forEach(s=>s.classList.remove('active')); this.classList.add('active');
+        }));
+
+        // Bars chart
+        function renderBars(){
+            const el=document.getElementById('bars');
+            let data=[]; for(let i=1;i<=30;i++){data.push(800+Math.round(Math.random()*2400));}
+            const max=Math.max(...data);
+            el.innerHTML=data.map((v,i)=>`<div class="bar" style="height:${(v/max*100)}%"><div class="bar-tip">${v.toLocaleString('ru')} ₽ · день ${i+1}</div></div>`).join('');
+        }
+        renderBars();
+        // forecast bars
+        (function(){
+            const el=document.getElementById('forecastBars');
+            const real=[45,49,52,56,61,67]; const opt=[48,55,62,70,79,90]; const pes=[44,46,48,50,53,56];
+            const max=90;
+            el.innerHTML=opt.map((o,i)=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%">
+                <div class="bar" style="height:${o/max*100}%;background:var(--green)"></div>
+                <div class="bar" style="height:${real[i]/max*100}%;background:var(--orange)"></div>
+                <div class="bar" style="height:${pes[i]/max*100}%;background:var(--muted)"></div></div>`).join('');
+        })();
+
+        // Top content
+        const topData=[
+            {t:'Секретный гайд по Figma 2026',type:'article',m:'2 990 ₽'},
+            {t:'Урок по анимации интерфейсов',type:'video',m:'1 499 ₽'},
+            {t:'Подкаст: будущее дизайна',type:'podcast',m:'1 240 ₽'},
+            {t:'Коллекция UI-китов',type:'gallery',m:'980 ₽'},
+            {t:'Разбор кейса для подписчиков',type:'audio',m:'640 ₽'}
+        ];
+        const icons={article:'fa-file-lines',video:'fa-play',audio:'fa-headphones',gallery:'fa-images',podcast:'fa-microphone'};
+        document.getElementById('topContent').innerHTML=topData.map((d,i)=>`
+            <div class="list-row">
+                <div class="rank">${i+1}</div>
+                <div class="ctype ${d.type}"><i class="fa-solid ${icons[d.type]}"></i></div>
+                <div><div class="row-title">${d.t}</div><div class="row-meta">${d.type}</div></div>
+                <span class="row-money">${d.m}</span>
+                <button class="btn btn-ghost btn-sm" onclick="goto('content')">Перейти</button>
+            </div>`).join('');
+
+        // Content table
+        const content=[
+            {t:'10 принципов современного UI',type:'article',v:'342',r:'28',m:'299 ₽',s:'pub',sl:'Опубликован'},
+            {t:'Урок по анимации в Figma',type:'video',v:'1 234',r:'56',m:'Бесплатно',s:'pub',sl:'Опубликован'},
+            {t:'Подкаст #11: тренды 2026',type:'podcast',v:'890',r:'41',m:'По подписке',s:'pub',sl:'Опубликован'},
+            {t:'Галерея референсов',type:'gallery',v:'210',r:'18',m:'499 ₽',s:'draft',sl:'Черновик'},
+            {t:'Аудиоразбор кейса Nike',type:'audio',v:'—',r:'—',m:'По подписке',s:'sched',sl:'Запланирован'},
+            {t:'Гайд по цветовым системам',type:'article',v:'620',r:'33',m:'199 ₽',s:'pub',sl:'Опубликован'}
+        ];
+        document.getElementById('contentRows').innerHTML=content.map(c=>`
+            <tr onclick="contentStats('${c.t.replace(/'/g,'')}')">
+                <td><b>${c.t}</b></td>
+                <td><span class="ctype ${c.type}" style="width:28px;height:28px;font-size:12px;display:inline-grid"><i class="fa-solid ${icons[c.type]}"></i></span></td>
+                <td>${c.v}</td><td>${c.r}</td>
+                <td><b>${c.m}</b></td>
+                <td><span class="tag ${c.s}">${c.sl}</span></td>
+                <td><button class="icon-btn" style="width:30px;height:30px" onclick="event.stopPropagation();toast('Меню действий')"><i class="fa-solid fa-ellipsis"></i></button></td>
+            </tr>`).join('');
+        function contentStats(t){
+            openModal(`Статистика: ${t}`,`
+                <div class="grid-4" style="grid-template-columns:repeat(2,1fr)">
+                    <div class="card metric"><span class="lbl">Просмотры</span><div class="val">342</div></div>
+                    <div class="card metric"><span class="lbl">Лайки</span><div class="val">28</div></div>
+                    <div class="card metric"><span class="lbl">Доход</span><div class="val" style="color:var(--green)">299 ₽</div></div>
+                    <div class="card metric"><span class="lbl">Конверсия</span><div class="val">6.1%</div></div>
+                </div>
+                <div style="margin-top:18px"><b class="small">Прогресс просмотра у подписчиков</b><div class="progress mt"><div style="width:64%"></div></div><div class="small muted mt">64% досматривают до конца</div></div>
+            `,'<button class="btn btn-ghost" onclick="closeModal()">Закрыть</button>');
+        }
+
+        // Tiers
+        const tiers=[
+            {n:'Базовый',c:'199 ₽',y:'1 990 ₽',s:34,r:'6 766 ₽',cl:'base'},
+            {n:'Премиум',c:'499 ₽',y:'4 990 ₽',s:28,r:'13 972 ₽',cl:'prem'},
+            {n:'VIP',c:'1 499 ₽',y:'14 990 ₽',s:5,r:'7 495 ₽',cl:'vip'}
+        ];
+        document.getElementById('tierRows').innerHTML=tiers.map(t=>`
+            <tr>
+                <td><span class="pill ${t.cl}">${t.n}</span></td>
+                <td><b>${t.c}</b></td><td>${t.y}</td><td>${t.s}</td>
+                <td class="row-money">${t.r}</td>
+                <td><button class="btn btn-ghost btn-sm" onclick="openTier('${t.n}')"><i class="fa-solid fa-pen"></i> Изменить</button></td>
+            </tr>`).join('');
+
+        // Audience
+        const colors=['#FF6B1A','#9333EA','#0284C7','#16A34A','#DC2626','#EA580C'];
+        const aud=[
+            {n:'Алексей Морозов',e:'alex@mail.ru',lvl:'prem',ll:'Премиум',d:'4 мес',p:'1 996 ₽',a:'сегодня',risk:12},
+            {n:'Мария Волкова',e:'maria@gmail.com',lvl:'vip',ll:'VIP',d:'8 мес',p:'11 992 ₽',a:'вчера',risk:8},
+            {n:'Дмитрий Лебедев',e:'dl@yandex.ru',lvl:'base',ll:'Базовый',d:'2 мес',p:'398 ₽',a:'32 дня назад',risk:78},
+            {n:'Ольга Соколова',e:'olga@mail.ru',lvl:'prem',ll:'Премиум',d:'6 мес',p:'2 994 ₽',a:'3 дня назад',risk:34},
+            {n:'Игорь Новиков',e:'igor@gmail.com',lvl:'base',ll:'Базовый',d:'1 мес',p:'199 ₽',a:'45 дней назад',risk:85},
+            {n:'Елена Кузнецова',e:'elena@mail.ru',lvl:'prem',ll:'Премиум',d:'3 мес',p:'1 497 ₽',a:'сегодня',risk:15}
+        ];
+        document.getElementById('audienceRows').innerHTML=aud.map((u,i)=>{
+            const rc=u.risk>60?'var(--red)':u.risk>30?'var(--orange)':'var(--green)';
+            return `<tr onclick="audCard('${u.n}','${u.ll}','${u.p}')">
+                <td style="display:flex;gap:10px;align-items:center"><div class="mini-avatar" style="background:${colors[i%6]}">${u.n.split(' ').map(x=>x[0]).join('')}</div><div><b style="font-size:13px">${u.n}</b><div class="small muted">${u.e}</div></div></td>
+                <td><span class="pill ${u.lvl}">${u.ll}</span></td>
+                <td>${u.d}</td><td><b>${u.p}</b></td><td class="small muted">${u.a}</td>
+                <td><span class="risk-bar"><span class="risk-fill" style="width:${u.risk}%;background:${rc}"></span></span><b style="color:${rc};font-size:12px">${u.risk}%</b></td>
+                <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toast('Сообщение подписчику отправлено')"><i class="fa-solid fa-paper-plane"></i></button></td>
+            </tr>`;
+        }).join('');
+        function audCard(n,lvl,p){
+            openModal('Карточка подписчика',`
+                <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px"><div class="avatar" style="width:54px;height:54px;font-size:18px">${n.split(' ').map(x=>x[0]).join('')}</div><div><b style="font-size:17px">${n}</b><div class="small muted">${lvl} · заплатил ${p}</div></div></div>
+                <b class="small">История активности</b>
+                <div class="list-row"><i class="fa-solid fa-eye" style="color:var(--orange)"></i><span class="small">Прочитал «10 принципов UI»</span><span class="small muted" style="margin-left:auto">2 дня назад</span></div>
+                <div class="list-row"><i class="fa-solid fa-heart" style="color:var(--orange)"></i><span class="small">Лайкнул подкаст #11</span><span class="small muted" style="margin-left:auto">5 дней назад</span></div>
+                <div class="list-row"><i class="fa-solid fa-comment" style="color:var(--orange)"></i><span class="small">Оставил комментарий</span><span class="small muted" style="margin-left:auto">1 неделю назад</span></div>
+            `,'<button class="btn btn-outline" onclick="toast(\'Подписчику присвоен бейдж\')">Наградить бейджем</button><button class="btn btn-primary" onclick="closeModal();toast(\'Открыт чат с подписчиком\')">Написать</button>');
+        }
+
+        // Chats & comments
+        document.getElementById('chatRows').innerHTML=aud.slice(0,4).map((u,i)=>`
+            <div class="list-row" style="cursor:pointer" onclick="toast('Открыт чат с ${u.n}')">
+                <div class="mini-avatar" style="background:${colors[i%6]}">${u.n.split(' ').map(x=>x[0]).join('')}</div>
+                <div><b style="font-size:13.5px">${u.n}</b><div class="small muted">Спасибо за гайд, очень полезно!</div></div>
+                ${i<2?'<span class="nav-badge" style="margin-left:auto">2</span>':'<span class="small muted" style="margin-left:auto">читать</span>'}
+            </div>`).join('');
+        document.getElementById('commentRows').innerHTML=[
+            {n:'Алексей М.',t:'Отличный разбор! А будет вторая часть?',post:'10 принципов UI'},
+            {n:'Мария В.',t:'Спасибо, всё по делу 🧡',post:'Подкаст #11'},
+            {n:'Гость',t:'Спам-ссылка...',post:'Урок по анимации'}
+        ].map(c=>`
+            <div class="list-row">
+                <div class="mini-avatar" style="background:${colors[Math.floor(Math.random()*6)]}">${c.n[0]}</div>
+                <div><b style="font-size:13.5px">${c.n}</b> <span class="small muted">· ${c.post}</span><div class="small">${c.t}</div></div>
+                <div style="margin-left:auto;display:flex;gap:6px">
+                    <button class="btn btn-ghost btn-sm" onclick="toast('Комментарий одобрен')"><i class="fa-solid fa-check"></i></button>
+                    <button class="btn btn-ghost btn-sm" onclick="toast('Ответ отправлен')"><i class="fa-solid fa-reply"></i></button>
+                    <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="toast('Комментарий удалён')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>`).join('');
+
+        // ===== Modals =====
+        function openModal(title, body, foot){
+            document.getElementById('modalBox').innerHTML=`
+                <div class="modal-head"><h3>${title}</h3><button class="close-x" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div>
+                <div class="modal-body">${body}</div>
+                <div class="modal-foot">${foot||''}</div>`;
+            document.getElementById('modalBg').classList.add('show');
+        }
+        function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
+        document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
+
+        function openCreateType(){
+            const types=[['Статья','fa-file-lines'],['Видео','fa-play'],['Аудио','fa-headphones'],['Галерея','fa-images'],['Подкаст','fa-microphone'],['Коллекция','fa-folder']];
+            openModal('Что создаём?',`<div class="grid-4" style="grid-template-columns:repeat(3,1fr);gap:12px">
+                ${types.map(t=>`<button class="quick-btn" onclick="openCreateForm('${t[0]}')"><i class="fa-solid ${t[1]}"></i><span>${t[0]}</span></button>`).join('')}
+            </div>`);
+        }
+        function openCreateForm(type){
+            openModal('Создать: '+type,`
+                <div class="field"><label>Заголовок</label><div class="ai-input"><input placeholder="Введите заголовок..."><button class="ai-btn" onclick="toast('AI предложил 5 вариантов заголовка')"><i class="fa-solid fa-wand-magic-sparkles"></i></button></div></div>
+                <div class="field"><label>Краткое описание <span class="muted small">(до 500 символов)</span></label><div class="ai-input"><textarea rows="2" placeholder="Опишите материал..."></textarea></div></div>
+                <div class="field"><label>Теги</label><input placeholder="дизайн, figma, ui"></div>
+                <div class="field"><label>Обложка</label><input type="file"></div>
+                <div class="field"><label>Доступ</label>
+                    <div class="radio-group">
+                        <div class="radio-opt sel" onclick="selRadio(this)"><i class="fa-solid fa-globe"></i><div><b>Бесплатно</b><p>Для всех</p></div></div>
+                        <div class="radio-opt" onclick="selRadio(this)"><i class="fa-solid fa-crown"></i><div><b>По подписке</b><p>Для подписчиков</p></div></div>
+                        <div class="radio-opt" onclick="selRadio(this)"><i class="fa-solid fa-ruble-sign"></i><div><b>Разовая покупка</b><p>Указать цену</p></div></div>
+                    </div>
+                </div>
+                <div class="field"><label>Дата публикации</label><input type="datetime-local"></div>
+            `,`<button class="btn btn-ghost" onclick="closeModal();toast('Сохранено как черновик')">Черновик</button>
+               <button class="btn btn-outline" onclick="closeModal();toast('Публикация запланирована')">Запланировать</button>
+               <button class="btn btn-primary" onclick="closeModal();toast('Материал опубликован 🎉')">Опубликовать</button>`);
+        }
+        function selRadio(el){ el.parentElement.querySelectorAll('.radio-opt').forEach(o=>o.classList.remove('sel')); el.classList.add('sel'); }
+
+        function openTier(name){
+            openModal(name?'Редактировать уровень':'Новый уровень подписки',`
+                <div class="field"><label>Название</label><input value="${name||''}" placeholder="Например, Премиум"></div>
+                <div class="cols-2">
+                    <div class="field"><label>Цена / месяц (₽)</label><input type="number" value="${name?'499':''}"></div>
+                    <div class="field"><label>Пробный период (дней)</label><input type="number" placeholder="7"></div>
+                </div>
+                <div class="field"><label>Описание (что получит подписчик)</label><textarea rows="2" placeholder="Доступ к закрытым гайдам, чату и подкастам"></textarea></div>
+                <div class="field"><label>Доступные категории контента</label><input placeholder="Все теги / коллекции"></div>
+            `,`<button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="closeModal();toast('Уровень подписки сохранён')">Сохранить</button>`);
+        }
+        function openPromo(){
+            openModal('Создать промокод',`
+                <div class="cols-2">
+                    <div class="field"><label>Код</label><input placeholder="SUMMER30"></div>
+                    <div class="field"><label>Тип скидки</label><select><option>Процент (%)</option><option>Фиксированная (₽)</option></select></div>
+                </div>
+                <div class="cols-2">
+                    <div class="field"><label>Размер скидки</label><input type="number" placeholder="30"></div>
+                    <div class="field"><label>Лимит использований</label><input type="number" placeholder="100"></div>
+                </div>
+                <div class="field"><label>Срок действия до</label><input type="date"></div>
+            `,`<button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="closeModal();toast('Промокод создан')">Создать</button>`);
+        }
+        function openWithdraw(){
+            openModal('Вывод средств',`
+                <div class="card" style="background:var(--orange-soft);border:none;margin-bottom:16px"><div class="small muted">Доступно к выводу</div><div class="balance-big" style="color:var(--orange-dark)">42 891 ₽</div></div>
+                <div class="field"><label>Сумма (мин. 500 ₽)</label><input type="number" value="42891"></div>
+                <div class="field"><label>Способ вывода</label><select><option>Карта •••• 4821</option><option>Банковский счёт</option></select></div>
+                <div class="list-row"><span class="small">Автовывод при достижении 1 000 ₽ каждый день</span><div class="switch" style="margin-left:auto" onclick="this.classList.toggle('on');toast('Мгновенные мини-выплаты настроены')"></div></div>
+            `,`<button class="btn btn-ghost" onclick="closeModal()">Отмена</button><button class="btn btn-primary" onclick="closeModal();toast('Заявка на вывод принята · статус: обработка')">Вывести деньги</button>`);
+        }
+
+        // Toast
+        function toast(msg){
+            const w=document.getElementById('toastWrap');
+            const t=document.createElement('div'); t.className='toast';
+            t.innerHTML=`<i class="fa-solid fa-circle-check"></i> ${msg}`;
+            w.appendChild(t);
+            setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(10px)';setTimeout(()=>t.remove(),300);},2600);
+        }
+
+        // Theme
+        let dark=false;
+        function toggleTheme(){
+            dark=!dark;
+            if(dark){
+                document.documentElement.style.setProperty('--bg','#16161A');
+                document.documentElement.style.setProperty('--card','#1F1F24');
+                document.documentElement.style.setProperty('--ink','#F4F4F5');
+                document.documentElement.style.setProperty('--muted','#A1A1AA');
+                document.documentElement.style.setProperty('--line','#2D2D33');
+                document.documentElement.style.setProperty('--orange-soft','#3A2615');
+                document.getElementById('themeIcon').className='fa-solid fa-sun';
+                document.getElementById('themeText').textContent='Светлая тема';
+            } else {
+                document.documentElement.style.setProperty('--bg','#F7F7F8');
+                document.documentElement.style.setProperty('--card','#FFFFFF');
+                document.documentElement.style.setProperty('--ink','#1A1A1F');
+                document.documentElement.style.setProperty('--muted','#71717A');
+                document.documentElement.style.setProperty('--line','#ECECEF');
+                document.documentElement.style.setProperty('--orange-soft','#FFF1E8');
+                document.getElementById('themeIcon').className='fa-solid fa-moon';
+                document.getElementById('themeText').textContent='Тёмная тема';
+            }
+        }
+
+        // AI assistant
+        function toggleAI(){ document.getElementById('aiPanel').classList.toggle('show'); }
+        const aiReplies={
+            '5 тем для постов':'Вот 5 тем на основе ваших публикаций:\n1. Тренды UI 2026\n2. Анимация микровзаимодействий\n3. Дизайн-системы с нуля\n4. Психология цвета\n5. Разбор провальных интерфейсов',
+            'Когда выложить видео?':'Лучшее время для вашей аудитории — четверг 19:00. Вовлечённость в этот слот на 24% выше среднего.',
+            'План на месяц':'Составил план: 4 статьи (пн), 2 видео (чт), 2 подкаста (сб). Хотите, чтобы я создал черновики и расставил даты?'
+        };
+        function aiQuick(el){ pushAI(el.textContent,'user'); setTimeout(()=>pushAI(aiReplies[el.textContent]||'Готовлю ответ...','bot'),500); }
+        function aiSend(){
+            const i=document.getElementById('aiInput'); const v=i.value.trim(); if(!v)return;
+            pushAI(v,'user'); i.value='';
+            setTimeout(()=>pushAI('Отличный запрос! Анализирую данные вашего кабинета и готовлю развёрнутый ответ с рекомендациями.','bot'),600);
+        }
+        function pushAI(text,who){
+            const m=document.getElementById('aiMsgs');
+            const d=document.createElement('div'); d.className='ai-msg '+who; d.style.whiteSpace='pre-line'; d.textContent=text;
+            m.appendChild(d); m.scrollTop=m.scrollHeight;
+        }
+    </script>
+</body>
+</html>
